@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sudoku Solver</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #1e1e2f;
+  color: white;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+#sudoku-board {
+  display: grid;
+  grid-template-columns: repeat(9, 40px);
+  gap: 5px;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+input {
+  width: 40px;
+  height: 40px;
+  text-align: center;
+  font-size: 18px;
+  border: 1px solid #aaa;
+  outline: none;
+}
+
+input:focus {
+  border: 2px solid #00bcd4;
+}
+
+.buttons {
+  margin-top: 15px;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  font-size: 16px;
+  border: none;
+  background: #00bcd4;
+  color: white;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+button:hover {
+  background: #0097a7;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Sudoku Solver</h1>
+
+<div id="sudoku-board"></div>
+
+<div class="buttons">
+  <button onclick="solveSudoku()">Solve</button>
+  <button onclick="clearBoard()">Clear</button>
+</div>
+
+<script>
+const board = document.getElementById("sudoku-board");
+
+// Create grid
+for (let i = 0; i < 81; i++) {
+  let input = document.createElement("input");
+  input.setAttribute("type", "text");
+  input.setAttribute("maxlength", "1");
+
+  // Allow only numbers 1-9
+  input.addEventListener("input", () => {
+    input.value = input.value.replace(/[^1-9]/g, "");
+  });
+
+  board.appendChild(input);
+}
+
+function getBoard() {
+  let cells = document.querySelectorAll("#sudoku-board input");
+  let grid = [];
+
+  for (let i = 0; i < 9; i++) {
+    grid[i] = [];
+    for (let j = 0; j < 9; j++) {
+      let val = cells[i * 9 + j].value;
+      grid[i][j] = val === "" ? 0 : parseInt(val);
+    }
+  }
+  return grid;
+}
+
+function setBoard(grid) {
+  let cells = document.querySelectorAll("#sudoku-board input");
+
+  for (let i = 0; i < 9; i++) {
+    for (let j = 0; j < 9; j++) {
+      cells[i * 9 + j].value = grid[i][j];
+    }
+  }
+}
+
+function isValid(grid, row, col, num) {
+  for (let x = 0; x < 9; x++) {
+    if (grid[row][x] === num || grid[x][col] === num) {
+      return false;
+    }
+  }
+
+  let startRow = row - (row % 3);
+  let startCol = col - (col % 3);
+
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      if (grid[startRow + i][startCol + j] === num) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+// Backtracking
+function solve(grid) {
+  for (let row = 0; row < 9; row++) {
+    for (let col = 0; col < 9; col++) {
+
+      if (grid[row][col] === 0) {
+
+        for (let num = 1; num <= 9; num++) {
+
+          if (isValid(grid, row, col, num)) {
+            grid[row][col] = num;
+
+            if (solve(grid)) return true;
+
+            grid[row][col] = 0;
+          }
+        }
+
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+function solveSudoku() {
+  let grid = getBoard();
+
+  if (solve(grid)) {
+    setBoard(grid);
+  } else {
+    alert("No solution exists!");
+  }
+}
+
+function clearBoard() {
+  let cells = document.querySelectorAll("#sudoku-board input");
+  cells.forEach(cell => cell.value = "");
+}
+</script>
+
+</body>
+</html>
